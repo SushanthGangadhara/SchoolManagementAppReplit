@@ -48,7 +48,7 @@ const Sidebar = ({ isOpen, toggleSidebar }: SidebarProps) => {
       >
         <div className="p-4 bg-primary flex items-center">
           <School className="h-6 w-6 text-white mr-2" />
-          <h1 className="text-white text-xl font-bold">Horizon School</h1>
+          <h1 className="text-white text-xl font-bold">Narendra Vidyalayam</h1>
         </div>
         
         <div className="pt-4">

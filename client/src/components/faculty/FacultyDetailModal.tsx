@@ -14,7 +14,7 @@ const FacultyDetailModal = ({ faculty, isOpen, onClose }: FacultyDetailModalProp
   if (!faculty) return null;
   
   // Format date
-  const formatDate = (date: Date | null | undefined) => {
+  const formatDate = (date: Date | string | null | undefined) => {
     if (!date) return "N/A";
     return new Date(date).toLocaleDateString("en-US", {
       year: "numeric",
@@ -23,9 +23,9 @@ const FacultyDetailModal = ({ faculty, isOpen, onClose }: FacultyDetailModalProp
     });
   };
   
-  // Parse subjects and classes
-  const subjects = faculty.subjectsTaught.split(",").map(s => s.trim());
-  const classes = faculty.classesTaught.split(",").map(c => c.trim());
+  // Parse subjects and classes - with null/undefined handling
+  const subjects = faculty.subjectsTaught ? faculty.subjectsTaught.split(",").map(s => s.trim()) : [];
+  const classes = faculty.classesTaught ? faculty.classesTaught.split(",").map(c => c.trim()) : [];
   
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -84,12 +84,15 @@ const FacultyDetailModal = ({ faculty, isOpen, onClose }: FacultyDetailModalProp
               <div className="mb-6">
                 <h4 className="text-lg font-medium text-neutral-darkest mb-2">Education & Qualifications</h4>
                 <ul className="space-y-2">
-                  {faculty.qualifications.split(",").map((qualification, index) => (
+                  {faculty.qualifications && faculty.qualifications.split(",").map((qualification, index) => (
                     <li key={index} className="flex items-start">
                       <School className="h-5 w-5 text-primary mr-2 mt-0.5" />
                       <span className="text-neutral-dark">{qualification.trim()}</span>
                     </li>
                   ))}
+                  {!faculty.qualifications && (
+                    <li className="text-neutral-dark">No qualifications listed</li>
+                  )}
                 </ul>
               </div>
               
@@ -111,24 +114,32 @@ const FacultyDetailModal = ({ faculty, isOpen, onClose }: FacultyDetailModalProp
           <div className="mt-8 border-t border-neutral-light pt-6">
             <h4 className="text-lg font-medium text-neutral-darkest mb-4">Recent Activity</h4>
             <div className="space-y-4">
-              <div className="flex items-start">
-                <div className="bg-neutral-light p-2 rounded-full mr-4">
-                  <Equal className="h-5 w-5 text-neutral-dark" />
-                </div>
-                <div>
-                  <p className="text-neutral-darkest">Submitted Grade Reports for Class {classes[0]}</p>
-                  <p className="text-sm text-neutral-medium">Yesterday at 3:45 PM</p>
-                </div>
-              </div>
-              <div className="flex items-start">
-                <div className="bg-neutral-light p-2 rounded-full mr-4">
-                  <Ticket className="h-5 w-5 text-neutral-dark" />
-                </div>
-                <div>
-                  <p className="text-neutral-darkest">Created {subjects[0]} Quiz for Class {classes[0]}</p>
-                  <p className="text-sm text-neutral-medium">October 12, 2023 at 10:30 AM</p>
-                </div>
-              </div>
+              {classes.length > 0 ? (
+                <>
+                  <div className="flex items-start">
+                    <div className="bg-neutral-light p-2 rounded-full mr-4">
+                      <Equal className="h-5 w-5 text-neutral-dark" />
+                    </div>
+                    <div>
+                      <p className="text-neutral-darkest">Submitted Grade Reports for Class {classes[0]}</p>
+                      <p className="text-sm text-neutral-medium">Yesterday at 3:45 PM</p>
+                    </div>
+                  </div>
+                  {subjects.length > 0 && (
+                    <div className="flex items-start">
+                      <div className="bg-neutral-light p-2 rounded-full mr-4">
+                        <Ticket className="h-5 w-5 text-neutral-dark" />
+                      </div>
+                      <div>
+                        <p className="text-neutral-darkest">Created {subjects[0]} Quiz for Class {classes[0]}</p>
+                        <p className="text-sm text-neutral-medium">October 12, 2023 at 10:30 AM</p>
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <p className="text-neutral-dark">No recent activities found</p>
+              )}
             </div>
           </div>
           

@@ -26,7 +26,7 @@ const FacultyCard = ({ faculty, onClick }: FacultyCardProps) => {
             <h3 className="text-lg font-medium text-neutral-darkest">{faculty.name}</h3>
             <p className="text-secondary font-medium">{faculty.designation}</p>
             <div className="mt-2 text-sm text-neutral-dark">
-              <p>{faculty.qualifications}</p>
+              <p>{faculty.qualifications || 'No qualifications listed'}</p>
               <p className="mt-1 flex items-center">
                 <Mail className="h-4 w-4 text-neutral-medium mr-1" />
                 {faculty.email}
@@ -36,12 +36,25 @@ const FacultyCard = ({ faculty, onClick }: FacultyCardProps) => {
         </div>
         <div className="mt-4 pt-4 border-t border-neutral-light">
           <div className="flex justify-between items-center">
-            <span className="text-sm text-neutral-medium">Classes: {faculty.classesTaught}</span>
-            <Link href={`/faculty/${faculty.id}`}>
-              <Button variant="ghost" className="text-primary hover:text-primary-dark text-sm font-medium">
+            <span className="text-sm text-neutral-medium">Classes: {faculty.classesTaught || 'None assigned'}</span>
+            {!onClick ? (
+              <Link href={`/faculty/${faculty.id}`}>
+                <Button variant="ghost" className="text-primary hover:text-primary-dark text-sm font-medium">
+                  View Profile
+                </Button>
+              </Link>
+            ) : (
+              <Button 
+                variant="ghost" 
+                className="text-primary hover:text-primary-dark text-sm font-medium"
+                onClick={(e) => {
+                  e.stopPropagation(); // Prevent card click
+                  window.location.href = `/faculty/${faculty.id}`;
+                }}
+              >
                 View Profile
               </Button>
-            </Link>
+            )}
           </div>
         </div>
       </CardContent>
