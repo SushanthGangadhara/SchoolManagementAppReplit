@@ -1,0 +1,237 @@
+import { 
+  users, type User, type InsertUser,
+  faculty, type Faculty, type InsertFaculty,
+  students, type Student, type InsertStudent
+} from "@shared/schema";
+
+// modify the interface with any CRUD methods
+// you might need
+
+export interface IStorage {
+  // User methods
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  
+  // Faculty methods
+  getAllFaculty(): Promise<Faculty[]>;
+  getFaculty(id: number): Promise<Faculty | undefined>;
+  getFacultyByDepartment(department: string): Promise<Faculty[]>;
+  createFaculty(faculty: InsertFaculty): Promise<Faculty>;
+  updateFaculty(id: number, faculty: Partial<InsertFaculty>): Promise<Faculty | undefined>;
+  deleteFaculty(id: number): Promise<boolean>;
+  
+  // Student methods
+  getAllStudents(): Promise<Student[]>;
+  getStudent(id: number): Promise<Student | undefined>;
+  getStudentsByGrade(grade: number): Promise<Student[]>;
+  getStudentsByGradeAndSection(grade: number, section: string): Promise<Student[]>;
+  createStudent(student: InsertStudent): Promise<Student>;
+  updateStudent(id: number, student: Partial<InsertStudent>): Promise<Student | undefined>;
+  deleteStudent(id: number): Promise<boolean>;
+  
+  // Statistics methods
+  getStatistics(): Promise<{
+    facultyCount: number;
+    studentCount: number;
+    classCount: number;
+  }>;
+}
+
+export class MemStorage implements IStorage {
+  private users: Map<number, User>;
+  private facultyData: Map<number, Faculty>;
+  private studentsData: Map<number, Student>;
+  currentUserId: number;
+  currentFacultyId: number;
+  currentStudentId: number;
+
+  constructor() {
+    this.users = new Map();
+    this.facultyData = new Map();
+    this.studentsData = new Map();
+    this.currentUserId = 1;
+    this.currentFacultyId = 1;
+    this.currentStudentId = 1;
+    
+    // Add some initial faculty data
+    this.createFaculty({
+      name: "Sarah Johnson",
+      email: "sarah.j@horizonschool.edu",
+      photo: "https://randomuser.me/api/portraits/women/44.jpg",
+      phone: "+1-555-123-4567",
+      designation: "Mathematics Teacher",
+      department: "Mathematics",
+      qualifications: "M.Sc. Mathematics, B.Ed",
+      joinDate: new Date("2018-08-15"),
+      employeeId: "FAC20180815",
+      classesTaught: "6, 7, 8",
+      subjectsTaught: "Mathematics, Physics",
+      about: "Experienced mathematics teacher with a passion for making numbers fun."
+    });
+    
+    this.createFaculty({
+      name: "Michael Davis",
+      email: "michael.d@horizonschool.edu",
+      photo: "https://randomuser.me/api/portraits/men/32.jpg",
+      phone: "+1-555-987-6543",
+      designation: "Science Teacher",
+      department: "Science",
+      qualifications: "Ph.D. Chemistry, B.Sc",
+      joinDate: new Date("2019-06-10"),
+      employeeId: "FAC20190610",
+      classesTaught: "9, 10",
+      subjectsTaught: "Chemistry, Physics",
+      about: "Science enthusiast with a focus on practical learning and experiments."
+    });
+    
+    this.createFaculty({
+      name: "Robert Wilson",
+      email: "robert.w@horizonschool.edu",
+      photo: "https://randomuser.me/api/portraits/men/60.jpg",
+      phone: "+1-555-456-7890",
+      designation: "English Teacher",
+      department: "English",
+      qualifications: "M.A. English Literature",
+      joinDate: new Date("2020-01-15"),
+      employeeId: "FAC20200115",
+      classesTaught: "4, 5, 6",
+      subjectsTaught: "English, Literature",
+      about: "Literature lover who believes in the power of storytelling."
+    });
+    
+    // Add initial student data
+    for (let grade = 1; grade <= 10; grade++) {
+      for (let i = 1; i <= 15; i++) {
+        const section = i <= 5 ? 'A' : i <= 10 ? 'B' : 'C';
+        const rollNumber = `STU${new Date().getFullYear()}${grade}${i.toString().padStart(2, '0')}`;
+        
+        this.createStudent({
+          name: `Student ${grade}-${i}`,
+          email: `student${grade}${i}@student.horizonschool.edu`,
+          photo: i % 2 === 0 
+            ? `https://randomuser.me/api/portraits/men/${(grade * 10 + i) % 70}.jpg`
+            : `https://randomuser.me/api/portraits/women/${(grade * 10 + i) % 70}.jpg`,
+          grade: grade,
+          section: section,
+          rollNumber: rollNumber,
+          dateOfBirth: new Date(2024 - 5 - grade, i % 12, 1 + (i % 28)),
+          gender: i % 2 === 0 ? "Male" : "Female",
+          admissionDate: new Date(2024 - grade, 7, 1),
+          parentName: `Parent of Student ${grade}-${i}`,
+          parentEmail: `parent${grade}${i}@email.com`,
+          contactNumber: `+1-555-${Math.floor(Math.random() * 900) + 100}-${Math.floor(Math.random() * 9000) + 1000}`,
+          address: `${100 + i} Main Street, Springfield`,
+          status: "active"
+        });
+      }
+    }
+  }
+
+  // User methods
+  async getUser(id: number): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(
+      (user) => user.username === username,
+    );
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const id = this.currentUserId++;
+    const user: User = { ...insertUser, id };
+    this.users.set(id, user);
+    return user;
+  }
+  
+  // Faculty methods
+  async getAllFaculty(): Promise<Faculty[]> {
+    return Array.from(this.facultyData.values());
+  }
+  
+  async getFaculty(id: number): Promise<Faculty | undefined> {
+    return this.facultyData.get(id);
+  }
+  
+  async getFacultyByDepartment(department: string): Promise<Faculty[]> {
+    return Array.from(this.facultyData.values()).filter(
+      (faculty) => faculty.department === department
+    );
+  }
+  
+  async createFaculty(insertFaculty: InsertFaculty): Promise<Faculty> {
+    const id = this.currentFacultyId++;
+    const faculty: Faculty = { ...insertFaculty, id };
+    this.facultyData.set(id, faculty);
+    return faculty;
+  }
+  
+  async updateFaculty(id: number, facultyData: Partial<InsertFaculty>): Promise<Faculty | undefined> {
+    const faculty = await this.getFaculty(id);
+    if (!faculty) return undefined;
+    
+    const updatedFaculty = { ...faculty, ...facultyData };
+    this.facultyData.set(id, updatedFaculty);
+    return updatedFaculty;
+  }
+  
+  async deleteFaculty(id: number): Promise<boolean> {
+    return this.facultyData.delete(id);
+  }
+  
+  // Student methods
+  async getAllStudents(): Promise<Student[]> {
+    return Array.from(this.studentsData.values());
+  }
+  
+  async getStudent(id: number): Promise<Student | undefined> {
+    return this.studentsData.get(id);
+  }
+  
+  async getStudentsByGrade(grade: number): Promise<Student[]> {
+    return Array.from(this.studentsData.values()).filter(
+      (student) => student.grade === grade
+    );
+  }
+  
+  async getStudentsByGradeAndSection(grade: number, section: string): Promise<Student[]> {
+    return Array.from(this.studentsData.values()).filter(
+      (student) => student.grade === grade && student.section === section
+    );
+  }
+  
+  async createStudent(insertStudent: InsertStudent): Promise<Student> {
+    const id = this.currentStudentId++;
+    const student: Student = { ...insertStudent, id };
+    this.studentsData.set(id, student);
+    return student;
+  }
+  
+  async updateStudent(id: number, studentData: Partial<InsertStudent>): Promise<Student | undefined> {
+    const student = await this.getStudent(id);
+    if (!student) return undefined;
+    
+    const updatedStudent = { ...student, ...studentData };
+    this.studentsData.set(id, updatedStudent);
+    return updatedStudent;
+  }
+  
+  async deleteStudent(id: number): Promise<boolean> {
+    return this.studentsData.delete(id);
+  }
+  
+  // Statistics methods
+  async getStatistics(): Promise<{ facultyCount: number; studentCount: number; classCount: number; }> {
+    const studentGrades = new Set(Array.from(this.studentsData.values()).map(student => student.grade));
+    
+    return {
+      facultyCount: this.facultyData.size,
+      studentCount: this.studentsData.size,
+      classCount: studentGrades.size
+    };
+  }
+}
+
+export const storage = new MemStorage();
