@@ -115,15 +115,14 @@ const FacultyPage = () => {
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {currentFaculty.map((faculty) => (
-              <div 
-                key={faculty.id} 
+              <FacultyCard 
+                key={faculty.id}
+                faculty={faculty} 
                 onClick={() => {
                   setSelectedFaculty(faculty);
                   setShowDetailModal(true);
                 }}
-              >
-                <FacultyCard faculty={faculty} />
-              </div>
+              />
             ))}
           </div>
           

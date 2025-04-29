@@ -109,7 +109,12 @@ const Dashboard = () => {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {facultyList?.slice(0, 3).map((faculty) => (
-                  <FacultyCard key={faculty.id} faculty={faculty} />
+                  <Link key={faculty.id} href={`/faculty/${faculty.id}`}>
+                    <FacultyCard 
+                      faculty={faculty}
+                      onClick={() => {}}
+                    />
+                  </Link>
                 ))}
               </div>
             )}

@@ -117,7 +117,7 @@ const Students = () => {
                 <SelectValue placeholder="All Sections" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Sections</SelectItem>
+                <SelectItem value="all-sections">All Sections</SelectItem>
                 {sections.map((section) => (
                   <SelectItem key={section} value={section}>Section {section}</SelectItem>
                 ))}

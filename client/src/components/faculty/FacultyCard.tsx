@@ -6,11 +6,15 @@ import { Mail } from "lucide-react";
 
 interface FacultyCardProps {
   faculty: Faculty;
+  onClick?: () => void;
 }
 
-const FacultyCard = ({ faculty }: FacultyCardProps) => {
+const FacultyCard = ({ faculty, onClick }: FacultyCardProps) => {
   return (
-    <Card className="border border-neutral-light shadow-sm overflow-hidden hover:shadow-md transition-shadow duration-300">
+    <Card 
+      className="border border-neutral-light shadow-sm overflow-hidden hover:shadow-md transition-shadow duration-300 cursor-pointer"
+      onClick={onClick}
+    >
       <CardContent className="p-6">
         <div className="flex items-start">
           <img 
