@@ -1,6 +1,7 @@
 import { 
   users, type User, type InsertUser,
   faculty, type Faculty, type InsertFaculty,
+  staffMembers, type Staff, type InsertStaff,
   students, type Student, type InsertStudent
 } from "@shared/schema";
 
@@ -21,6 +22,15 @@ export interface IStorage {
   updateFaculty(id: number, faculty: Partial<InsertFaculty>): Promise<Faculty | undefined>;
   deleteFaculty(id: number): Promise<boolean>;
   
+  // Staff methods
+  getAllStaff(): Promise<Staff[]>;
+  getStaff(id: number): Promise<Staff | undefined>;
+  getStaffByRole(role: string): Promise<Staff[]>;
+  getStaffByDepartment(department: string): Promise<Staff[]>;
+  createStaff(staff: InsertStaff): Promise<Staff>;
+  updateStaff(id: number, staff: Partial<InsertStaff>): Promise<Staff | undefined>;
+  deleteStaff(id: number): Promise<boolean>;
+  
   // Student methods
   getAllStudents(): Promise<Student[]>;
   getStudent(id: number): Promise<Student | undefined>;
@@ -34,6 +44,7 @@ export interface IStorage {
   getStatistics(): Promise<{
     facultyCount: number;
     studentCount: number;
+    staffCount: number;
     classCount: number;
   }>;
 }
@@ -41,17 +52,21 @@ export interface IStorage {
 export class MemStorage implements IStorage {
   private users: Map<number, User>;
   private facultyData: Map<number, Faculty>;
+  private staffData: Map<number, Staff>;
   private studentsData: Map<number, Student>;
   currentUserId: number;
   currentFacultyId: number;
+  currentStaffId: number;
   currentStudentId: number;
 
   constructor() {
     this.users = new Map();
     this.facultyData = new Map();
+    this.staffData = new Map();
     this.studentsData = new Map();
     this.currentUserId = 1;
     this.currentFacultyId = 1;
+    this.currentStaffId = 1;
     this.currentStudentId = 1;
     
     // Add some initial faculty data
@@ -181,6 +196,47 @@ export class MemStorage implements IStorage {
     return this.facultyData.delete(id);
   }
   
+  // Staff methods
+  async getAllStaff(): Promise<Staff[]> {
+    return Array.from(this.staffData.values());
+  }
+  
+  async getStaff(id: number): Promise<Staff | undefined> {
+    return this.staffData.get(id);
+  }
+  
+  async getStaffByRole(role: string): Promise<Staff[]> {
+    return Array.from(this.staffData.values()).filter(
+      (staff) => staff.role === role
+    );
+  }
+  
+  async getStaffByDepartment(department: string): Promise<Staff[]> {
+    return Array.from(this.staffData.values()).filter(
+      (staff) => staff.department === department
+    );
+  }
+  
+  async createStaff(insertStaff: InsertStaff): Promise<Staff> {
+    const id = this.currentStaffId++;
+    const staff: Staff = { ...insertStaff, id };
+    this.staffData.set(id, staff);
+    return staff;
+  }
+  
+  async updateStaff(id: number, staffData: Partial<InsertStaff>): Promise<Staff | undefined> {
+    const staff = await this.getStaff(id);
+    if (!staff) return undefined;
+    
+    const updatedStaff = { ...staff, ...staffData };
+    this.staffData.set(id, updatedStaff);
+    return updatedStaff;
+  }
+  
+  async deleteStaff(id: number): Promise<boolean> {
+    return this.staffData.delete(id);
+  }
+  
   // Student methods
   async getAllStudents(): Promise<Student[]> {
     return Array.from(this.studentsData.values());
@@ -223,12 +279,13 @@ export class MemStorage implements IStorage {
   }
   
   // Statistics methods
-  async getStatistics(): Promise<{ facultyCount: number; studentCount: number; classCount: number; }> {
+  async getStatistics(): Promise<{ facultyCount: number; studentCount: number; staffCount: number; classCount: number; }> {
     const studentGrades = new Set(Array.from(this.studentsData.values()).map(student => student.grade));
     
     return {
       facultyCount: this.facultyData.size,
       studentCount: this.studentsData.size,
+      staffCount: this.staffData.size,
       classCount: studentGrades.size
     };
   }

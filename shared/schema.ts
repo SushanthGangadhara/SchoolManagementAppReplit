@@ -40,6 +40,30 @@ export const insertFacultySchema = createInsertSchema(faculty).omit({
 export type InsertFaculty = z.infer<typeof insertFacultySchema>;
 export type Faculty = typeof faculty.$inferSelect;
 
+// Support Staff schema
+export const staffMembers = pgTable("staff_members", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  photo: text("photo"),
+  phone: text("phone"),
+  role: text("role").notNull(), // Headmaster, Correspondent, Driver, Peon, etc.
+  department: text("department"), // Administration, Transport, Maintenance, etc.
+  joinDate: date("join_date"),
+  employeeId: text("employee_id").notNull().unique(),
+  qualifications: text("qualifications"),
+  responsibilities: text("responsibilities"),
+  about: text("about"),
+  status: text("status").default("Active")
+});
+
+export const insertStaffSchema = createInsertSchema(staffMembers).omit({
+  id: true
+});
+
+export type InsertStaff = z.infer<typeof insertStaffSchema>;
+export type Staff = typeof staffMembers.$inferSelect;
+
 // Student schema
 export const students = pgTable("students", {
   id: serial("id").primaryKey(),
