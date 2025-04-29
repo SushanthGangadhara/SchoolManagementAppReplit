@@ -18,7 +18,7 @@ const Header = ({ toggleSidebar }: HeaderProps) => {
     if (location.startsWith("/students")) return "Students";
     if (location === "/settings") return "Settings";
     if (location === "/profile") return "User Profile";
-    return "Horizon School";
+    return "Narendra Vidyalayam";
   };
   
   return (
