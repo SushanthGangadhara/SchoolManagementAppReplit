@@ -15,6 +15,7 @@ const Sidebar = ({ isOpen, toggleSidebar }: SidebarProps) => {
     { name: "Dashboard", path: "/", icon: "dashboard" },
     { name: "Faculty", path: "/faculty", icon: "groups" },
     { name: "Students", path: "/students", icon: "face" },
+    { name: "Staff", path: "/staff", icon: "badge" },
   ];
   
   // Define admin menu items

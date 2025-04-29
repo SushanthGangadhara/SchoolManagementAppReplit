@@ -9,6 +9,8 @@ import FacultyPage from "@/pages/faculty";
 import Students from "@/pages/students";
 import FacultyDetail from "@/pages/faculty-detail";
 import StudentDetail from "@/pages/student-detail";
+import StaffPage from "@/pages/staff";
+import StaffDetail from "@/pages/staff-detail";
 import Sidebar from "@/components/layout/Sidebar";
 import Header from "@/components/layout/Header";
 import { useState } from "react";
@@ -21,6 +23,8 @@ function Router() {
       <Route path="/faculty/:id" component={FacultyDetail} />
       <Route path="/students" component={Students} />
       <Route path="/students/:id" component={StudentDetail} />
+      <Route path="/staff" component={StaffPage} />
+      <Route path="/staff/:id" component={StaffDetail} />
       <Route component={NotFound} />
     </Switch>
   );
