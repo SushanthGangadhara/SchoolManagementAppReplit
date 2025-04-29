@@ -66,7 +66,7 @@ const Sidebar = ({ isOpen, toggleSidebar }: SidebarProps) => {
                 }
               }}
             >
-              <a 
+              <div 
                 className={cn(
                   "sidebar-item px-4 py-2 flex items-center cursor-pointer hover:bg-neutral-lightest",
                   isActive(item.path) 
@@ -76,7 +76,7 @@ const Sidebar = ({ isOpen, toggleSidebar }: SidebarProps) => {
               >
                 <span className="material-icons mr-3">{item.icon}</span>
                 <span>{item.name}</span>
-              </a>
+              </div>
             </Link>
           ))}
           
@@ -94,7 +94,7 @@ const Sidebar = ({ isOpen, toggleSidebar }: SidebarProps) => {
                 }
               }}
             >
-              <a 
+              <div 
                 className={cn(
                   "sidebar-item px-4 py-2 flex items-center cursor-pointer hover:bg-neutral-lightest",
                   isActive(item.path) 
@@ -104,7 +104,7 @@ const Sidebar = ({ isOpen, toggleSidebar }: SidebarProps) => {
               >
                 <span className="material-icons mr-3">{item.icon}</span>
                 <span>{item.name}</span>
-              </a>
+              </div>
             </Link>
           ))}
         </div>

@@ -49,8 +49,8 @@ const Students = () => {
       student.email.toLowerCase().includes(search.toLowerCase()) ||
       student.rollNumber.toLowerCase().includes(search.toLowerCase());
     
-    const matchesGrade = gradeFilter === "" || student.grade.toString() === gradeFilter;
-    const matchesSection = sectionFilter === "" || student.section === sectionFilter;
+    const matchesGrade = gradeFilter === "" || gradeFilter === "all-classes" || student.grade.toString() === gradeFilter;
+    const matchesSection = sectionFilter === "" || sectionFilter === "all-sections" || student.section === sectionFilter;
     
     return matchesSearch && matchesGrade && matchesSection;
   }) || [];
@@ -93,9 +93,9 @@ const Students = () => {
           <Select value={gradeFilter} onValueChange={(value) => {
             setGradeFilter(value);
             setSectionFilter("");
-            setActiveGrade(value ? parseInt(value) : null);
+            setActiveGrade(value && value !== "all-classes" ? parseInt(value) : null);
             // Update URL if grade is selected
-            if (value) {
+            if (value && value !== "all-classes") {
               setLocation(`/students?grade=${value}`);
             } else {
               setLocation('/students');
@@ -105,13 +105,13 @@ const Students = () => {
               <SelectValue placeholder="All Classes" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Classes</SelectItem>
+              <SelectItem value="all-classes">All Classes</SelectItem>
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((grade) => (
                 <SelectItem key={grade} value={grade.toString()}>Class {grade}</SelectItem>
               ))}
             </SelectContent>
           </Select>
-          {gradeFilter && (
+          {gradeFilter && gradeFilter !== "all-classes" && (
             <Select value={sectionFilter} onValueChange={setSectionFilter}>
               <SelectTrigger className="bg-[#F5F7FA] rounded-lg py-2 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
                 <SelectValue placeholder="All Sections" />
@@ -141,7 +141,7 @@ const Students = () => {
             <TabsTrigger 
               value="all" 
               onClick={() => {
-                setGradeFilter("");
+                setGradeFilter("all-classes");
                 setActiveGrade(null);
                 setSectionFilter("");
                 setLocation('/students');
