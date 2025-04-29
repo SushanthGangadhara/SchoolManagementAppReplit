@@ -25,7 +25,7 @@ import { Search, Plus } from "lucide-react";
 
 const FacultyPage = () => {
   const [search, setSearch] = useState("");
-  const [department, setDepartment] = useState("");
+  const [department, setDepartment] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedFaculty, setSelectedFaculty] = useState<Faculty | null>(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
@@ -43,7 +43,7 @@ const FacultyPage = () => {
       faculty.email.toLowerCase().includes(search.toLowerCase()) ||
       faculty.designation.toLowerCase().includes(search.toLowerCase());
     
-    const matchesDepartment = department === "" || faculty.department === department;
+    const matchesDepartment = department === "all" || faculty.department === department;
     
     return matchesSearch && matchesDepartment;
   }) || [];
@@ -88,7 +88,7 @@ const FacultyPage = () => {
               <SelectValue placeholder="All Departments" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Departments</SelectItem>
+              <SelectItem value="all">All Departments</SelectItem>
               {departments.map((dept) => (
                 <SelectItem key={dept} value={dept}>{dept}</SelectItem>
               ))}
