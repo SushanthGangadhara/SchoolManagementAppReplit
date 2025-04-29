@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertFacultySchema, insertStudentSchema } from "@shared/schema";
+import { insertFacultySchema, insertStaffSchema, insertStudentSchema } from "@shared/schema";
 import { z } from "zod";
 import { fromZodError } from "zod-validation-error";
 
@@ -217,6 +217,106 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(204).end();
     } catch (error) {
       res.status(500).json({ message: "Failed to delete student record" });
+    }
+  });
+  
+  // Staff routes
+  app.get("/api/staff", async (req, res) => {
+    try {
+      const { role, department } = req.query;
+      
+      if (typeof role === 'string' && role) {
+        const staffList = await storage.getStaffByRole(role);
+        return res.json(staffList);
+      }
+      
+      if (typeof department === 'string' && department) {
+        const staffList = await storage.getStaffByDepartment(department);
+        return res.json(staffList);
+      }
+      
+      const staffList = await storage.getAllStaff();
+      res.json(staffList);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch staff data" });
+    }
+  });
+  
+  app.get("/api/staff/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid staff ID" });
+      }
+      
+      const staff = await storage.getStaff(id);
+      if (!staff) {
+        return res.status(404).json({ message: "Staff member not found" });
+      }
+      
+      res.json(staff);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch staff details" });
+    }
+  });
+  
+  app.post("/api/staff", async (req, res) => {
+    try {
+      const validatedData = insertStaffSchema.safeParse(req.body);
+      
+      if (!validatedData.success) {
+        const error = fromZodError(validatedData.error);
+        return res.status(400).json({ message: error.message });
+      }
+      
+      const newStaff = await storage.createStaff(validatedData.data);
+      res.status(201).json(newStaff);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create staff record" });
+    }
+  });
+  
+  app.put("/api/staff/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid staff ID" });
+      }
+      
+      // Allow partial updates
+      const validatedData = insertStaffSchema.partial().safeParse(req.body);
+      
+      if (!validatedData.success) {
+        const error = fromZodError(validatedData.error);
+        return res.status(400).json({ message: error.message });
+      }
+      
+      const updatedStaff = await storage.updateStaff(id, validatedData.data);
+      if (!updatedStaff) {
+        return res.status(404).json({ message: "Staff member not found" });
+      }
+      
+      res.json(updatedStaff);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update staff record" });
+    }
+  });
+  
+  app.delete("/api/staff/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid staff ID" });
+      }
+      
+      const success = await storage.deleteStaff(id);
+      if (!success) {
+        return res.status(404).json({ message: "Staff member not found" });
+      }
+      
+      res.status(204).end();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete staff record" });
     }
   });
   

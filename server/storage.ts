@@ -69,6 +69,87 @@ export class MemStorage implements IStorage {
     this.currentStaffId = 1;
     this.currentStudentId = 1;
     
+    // Add initial staff data
+    this.createStaff({
+      name: "Dr. Rajesh Kumar",
+      email: "rajesh.kumar@narendravidyalayam.edu",
+      photo: "https://randomuser.me/api/portraits/men/46.jpg",
+      phone: "+91-9876543210",
+      role: "Headmaster",
+      department: "Administration",
+      joinDate: new Date("2015-06-15"),
+      employeeId: "ADMIN2015001",
+      qualifications: "Ph.D. in Educational Leadership, M.Ed",
+      responsibilities: "Overall school management, teacher supervision, academic planning",
+      about: "An experienced educational leader with 20+ years in academic administration."
+    });
+    
+    this.createStaff({
+      name: "Mrs. Lakshmi Devi",
+      email: "lakshmi.devi@narendravidyalayam.edu",
+      photo: "https://randomuser.me/api/portraits/women/67.jpg",
+      phone: "+91-9876543211",
+      role: "Correspondent",
+      department: "Administration",
+      joinDate: new Date("2016-04-10"),
+      employeeId: "ADMIN2016001",
+      qualifications: "MBA, B.Ed",
+      responsibilities: "Financial management, regulatory compliance, school operations",
+      about: "A dedicated administrator committed to educational excellence and modern teaching methods."
+    });
+    
+    this.createStaff({
+      name: "Ramesh Singh",
+      email: "ramesh.singh@narendravidyalayam.edu",
+      photo: "https://randomuser.me/api/portraits/men/35.jpg",
+      phone: "+91-9876543212",
+      role: "Van Driver",
+      department: "Transport",
+      joinDate: new Date("2018-07-05"),
+      employeeId: "TRAN2018001",
+      responsibilities: "School bus operations, route management, vehicle maintenance",
+      about: "An experienced driver with over 15 years of experience and perfect safety record."
+    });
+    
+    this.createStaff({
+      name: "Suresh Kumar",
+      email: "suresh.kumar@narendravidyalayam.edu",
+      photo: "https://randomuser.me/api/portraits/men/62.jpg",
+      phone: "+91-9876543213",
+      role: "Van Driver",
+      department: "Transport",
+      joinDate: new Date("2019-08-12"),
+      employeeId: "TRAN2019001",
+      responsibilities: "School bus operations, student transport safety",
+      about: "A reliable driver dedicated to ensuring student safety during transport."
+    });
+    
+    this.createStaff({
+      name: "Venu Gopal",
+      email: "venu.gopal@narendravidyalayam.edu",
+      photo: "https://randomuser.me/api/portraits/men/58.jpg",
+      phone: "+91-9876543214",
+      role: "Peon",
+      department: "Support",
+      joinDate: new Date("2017-03-20"),
+      employeeId: "SUP2017001",
+      responsibilities: "General assistance, mail delivery, office support",
+      about: "A dedicated support staff member serving the school for over 5 years."
+    });
+    
+    this.createStaff({
+      name: "Latha Kumari",
+      email: "latha.kumari@narendravidyalayam.edu",
+      photo: "https://randomuser.me/api/portraits/women/54.jpg",
+      phone: "+91-9876543215",
+      role: "Peon",
+      department: "Support",
+      joinDate: new Date("2018-11-15"),
+      employeeId: "SUP2018001",
+      responsibilities: "Office assistance, visitor management, general support",
+      about: "A friendly and helpful support staff member who assists with various school operations."
+    });
+    
     // Add some initial faculty data
     this.createFaculty({
       name: "Sarah Johnson",
