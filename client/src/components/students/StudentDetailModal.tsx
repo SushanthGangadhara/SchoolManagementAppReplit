@@ -25,13 +25,18 @@ const StudentDetailModal = ({ student, isOpen, onClose }: StudentDetailModalProp
   if (!student) return null;
   
   // Format date
-  const formatDate = (date: Date | null | undefined) => {
+  const formatDate = (date: Date | string | null | undefined) => {
     if (!date) return "N/A";
-    return new Date(date).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric"
-    });
+    try {
+      return new Date(date).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+    } catch (error) {
+      console.error("Date parsing error:", error);
+      return "Invalid Date";
+    }
   };
   
   // Mock academic data for display purposes
@@ -64,8 +69,12 @@ const StudentDetailModal = ({ student, isOpen, onClose }: StudentDetailModalProp
               />
               <h3 className="text-xl font-medium text-neutral-darkest mt-4">{student.name}</h3>
               <p className="text-secondary font-medium">Class {student.grade}{student.section}</p>
-              <div className="mt-2 px-3 py-1 bg-green-500 text-white text-sm rounded-full">
-                {student.status}
+              <div className={`mt-2 px-3 py-1 text-white text-sm rounded-full ${
+                student.status === 'Active' ? 'bg-green-500' : 
+                student.status === 'Inactive' ? 'bg-red-500' :
+                student.status === 'Suspended' ? 'bg-amber-500' : 'bg-blue-500'
+              }`}>
+                {student.status || 'Unknown'}
               </div>
             </div>
             
@@ -115,7 +124,10 @@ const StudentDetailModal = ({ student, isOpen, onClose }: StudentDetailModalProp
               </div>
               
               <div>
-                <h4 className="text-lg font-medium text-neutral-darkest mb-2">Academic Performance</h4>
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="text-lg font-medium text-neutral-darkest">Academic Performance</h4>
+                  <span className="text-xs text-neutral-medium italic">Sample data - coming soon</span>
+                </div>
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader className="bg-[#F5F7FA]">
@@ -143,7 +155,10 @@ const StudentDetailModal = ({ student, isOpen, onClose }: StudentDetailModalProp
           </div>
           
           <div className="mt-8 border-t border-neutral-light pt-6">
-            <h4 className="text-lg font-medium text-neutral-darkest mb-2">Attendance Overview</h4>
+            <div className="flex items-center justify-between mb-2">
+              <h4 className="text-lg font-medium text-neutral-darkest">Attendance Overview</h4>
+              <span className="text-xs text-neutral-medium italic">Sample data - coming soon</span>
+            </div>
             <div className="grid grid-cols-3 gap-4">
               <Card className="bg-[#F5F7FA]">
                 <CardContent className="p-4">
