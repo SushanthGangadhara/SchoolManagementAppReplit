@@ -24,7 +24,7 @@ const StatsCard = ({ title, value, icon, color }: StatsCardProps) => {
           <div className={cn("rounded-full p-3", colorVariants[color])}>
             <span className="material-icons">{icon}</span>
           </div>
-          <div className="ml-4">
+          <div className="ml-4" >
             <h3 className="text-neutral-medium text-sm font-medium">{title}</h3>
             <p className="text-2xl font-bold text-neutral-darkest">{value}</p>
           </div>
